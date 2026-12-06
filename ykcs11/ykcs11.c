@@ -1731,6 +1731,21 @@ CK_DEFINE_FUNCTION(CK_RV, C_DestroyObject)(
       goto destroy_out;
     }
 
+    // On YubiKey 5.7.0 and later, destroying a private or public key object deletes the key itself.
+    // The attestation key is left alone, since it cannot be regenerated on the device.
+    if (hObject >= PIV_PVTK_OBJ_PIV_AUTH && hObject <= PIV_PUBK_OBJ_ATTESTATION &&
+        find_pvtk_object(id) != PIV_PVTK_OBJ_ATTESTATION &&
+        is_version_compatible(session->slot->piv_state, 5, 7, 0)) {
+      DBG("Deleting key %lx from token", piv_2_ykpiv(find_pvtk_object(id)));
+
+      rv = token_delete_key(session->slot->piv_state, piv_2_ykpiv(find_pvtk_object(id)));
+      if (rv != CKR_OK) {
+        DBG("Unable to delete key %lx from token", piv_2_ykpiv(find_pvtk_object(id)));
+        locking.pfnUnlockMutex(session->slot->mutex);
+        goto destroy_out;
+      }
+    }
+
     DBG("Deleting object %lx from token", piv_2_ykpiv(find_data_object(id)));
  
     rv = token_delete_cert(session->slot->piv_state, piv_2_ykpiv(find_data_object(id)));

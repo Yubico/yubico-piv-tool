@@ -537,3 +537,12 @@ CK_RV token_delete_cert(ykpiv_state *state, CK_ULONG cert_id) {
 
   return CKR_OK;
 }
+
+CK_RV token_delete_key(ykpiv_state *state, CK_BYTE key) {
+  ykpiv_rc res;
+
+  if ((res = ykpiv_move_key(state, key, 0xff)) != YKPIV_OK)
+    return yrc_to_rv(res);
+
+  return CKR_OK;
+}
