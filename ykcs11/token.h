@@ -50,5 +50,6 @@ CK_RV token_login(ykpiv_state *state, CK_USER_TYPE user, CK_UTF8CHAR_PTR pin, CK
 CK_RV token_generate_key(ykpiv_state *state, gen_info_t*, CK_BYTE key, CK_BYTE_PTR cert_data, CK_ULONG_PTR cert_len);
 CK_RV token_import_cert(ykpiv_state *state, CK_ULONG cert_id, CK_BYTE_PTR in, CK_ULONG in_len);
 CK_RV token_delete_cert(ykpiv_state *state, CK_ULONG cert_id);
+CK_RV token_delete_key(ykpiv_state *state, CK_BYTE key);
 
 #endif //YUBICO_PIV_TOOL_TOKEN_H
